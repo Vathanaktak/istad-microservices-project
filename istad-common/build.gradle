@@ -1,9 +1,10 @@
 plugins {
     id 'java'
+    id 'maven-publish'
 }
 
-group = 'kh.edu.istad.common'
-version = '1.0-SNAPSHOT'
+group = 'kh.edu.istad'
+version = '1.0.0'
 
 repositories {
     mavenCentral()
@@ -17,4 +18,28 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'kh.edu.istad'
+            artifactId = 'istad-common'
+            version = '1.0.0'
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = 'nexus'
+            def releasesRepoUrl = uri("http://localhost:28081/repository/maven-releases/")
+            def snapshotsRepoUrl = uri("http://localhost:28081/repository/maven-snapshots/")
+            url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+            allowInsecureProtocol = true
+            credentials {
+                username = System.getenv("NEXUS_USERNAME") ?: providers.gradleProperty("nexus.username").getOrNull() ?: "admin"
+                password = System.getenv("NEXUS_PASSWORD") ?: providers.gradleProperty("nexus.password").getOrNull() ?: "vathanak"
+            }
+        }
+    }
 }

@@ -7,7 +7,11 @@ ext {
 }
 
 dependencies {
-    implementation libs.istad.common.swagger
+    // Import ISTAD Platform BOM from Nexus
+    implementation platform(libs.istad.platform.bom)
+
+    // Consumed from Sonatype Nexus without version (managed centrally by BOM)
+    implementation 'kh.edu.istad:istad-common-swagger'
 
     implementation libs.customer.app.service
     implementation libs.customer.message

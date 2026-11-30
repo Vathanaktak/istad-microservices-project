@@ -4,25 +4,38 @@ plugins {
 
 group = 'kh.edu.istad'
 
-
-dependencies {
-
-}
-
 publishing {
     repositories {
         maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/Vathanaktak/istad-microservices-project")
+            name = "Nexus"
+            def releasesRepoUrl = uri("http://localhost:28081/repository/maven-releases/")
+            def snapshotsRepoUrl = uri("http://localhost:28081/repository/maven-snapshots/")
+            url = version.toString().endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+            allowInsecureProtocol = true
             credentials {
-                username = providers.gradleProperty("gpr.user").getOrNull() ?: System.getenv("USERNAME")
-                password = providers.gradleProperty("gpr.key").getOrNull() ?: System.getenv("TOKEN")
+                username = System.getenv("NEXUS_USERNAME") ?: providers.gradleProperty("nexus.username").getOrNull() ?: "admin"
+                password = System.getenv("NEXUS_PASSWORD") ?: providers.gradleProperty("nexus.password").getOrNull() ?: "vathanak"
             }
         }
     }
-    publications {
-        gpr(MavenPublication) {
-            from(components.java)
+}
+
+plugins.withId('java-platform') {
+    publishing {
+        publications {
+            platform(MavenPublication) {
+                from components.javaPlatform
+            }
+        }
+    }
+}
+
+plugins.withId('java') {
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+            }
         }
     }
 }

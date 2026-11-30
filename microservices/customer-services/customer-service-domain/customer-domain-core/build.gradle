@@ -3,5 +3,9 @@ plugins {
 }
 
 dependencies {
-    api libs.istad.common.domain
+    // Import ISTAD Platform BOM from Nexus
+    api platform(libs.istad.platform.bom)
+
+    // Consumed from Sonatype Nexus without version (managed centrally by BOM)
+    api 'kh.edu.istad:istad-common-domain'
 }

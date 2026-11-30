@@ -19,6 +19,7 @@
                   <project path="$PROJECT_DIR$/istad-common/istad-common-restapi" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-swagger" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-webflux" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-platform-bom" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/microservices" name="microservices">
@@ -98,6 +99,7 @@
             <option value="$PROJECT_DIR$/istad-common/istad-common-restapi" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-swagger" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-webflux" />
+            <option value="$PROJECT_DIR$/istad-common/istad-platform-bom" />
             <option value="$PROJECT_DIR$/microservices" />
             <option value="$PROJECT_DIR$/microservices/business-services" />
             <option value="$PROJECT_DIR$/microservices/business-services/business-service-domain" />

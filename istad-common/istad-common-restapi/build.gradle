@@ -6,10 +6,20 @@ group = 'kh.edu.istad'
 version = '1.0-SNAPSHOT'
 
 repositories {
-    mavenCentral()
+    maven {
+        url = uri("http://localhost:28081/repository/maven-public/")
+        allowInsecureProtocol = true
+    }
 }
 
 dependencies {
+    // Consume the BOM published in Nexus
+    implementation platform('kh.edu.istad:istad-platform-bom:1.0.0')
+
+    // Declare dependencies WITHOUT version tags
+    implementation 'kh.edu.istad:istad-common'
+    implementation 'org.apache.commons:commons-lang3'
+
     testImplementation platform(libs.junit.bom)
     testImplementation libs.junit.jupiter
     testRuntimeOnly libs.junit.platform.launcher

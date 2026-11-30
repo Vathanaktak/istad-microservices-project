@@ -1,0 +1,27 @@
+plugins {
+    id 'java-platform'
+    id 'java-publishcation'
+}
+
+group = 'kh.edu.istad'
+version = '1.0.0'
+
+javaPlatform {
+    allowDependencies()
+}
+
+dependencies {
+    constraints {
+        // ISTAD Common Modules
+        api 'kh.edu.istad:istad-common:1.0.0'
+        api 'kh.edu.istad:istad-common-domain:1.0.0'
+        api 'kh.edu.istad:istad-common-restapi:1.0.0'
+        api 'kh.edu.istad:istad-common-swagger:1.0.0'
+        api 'kh.edu.istad:istad-common-webflux:1.0.0'
+
+        // Common Third-party Libraries
+        api 'org.apache.commons:commons-lang3:3.14.0'
+        api 'com.google.guava:guava:33.2.1-jre'
+        api 'org.projectlombok:lombok:1.18.34'
+    }
+}

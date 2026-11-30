@@ -12,6 +12,11 @@ java {
 }
 
 repositories {
+    maven {
+        name = "NexusPublic"
+        url = uri("http://localhost:28081/repository/maven-public/")
+        allowInsecureProtocol = true
+    }
     mavenCentral()
 }
 

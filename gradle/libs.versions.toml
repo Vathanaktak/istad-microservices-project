@@ -44,8 +44,9 @@
     r2dbc-postgresql = {module = "org.postgresql:r2dbc-postgresql"}
 
     # ISTAD Common & Business
-    istad-common-swagger = {module = "kh.edu.istad:istad-common-swagger"}
-    istad-common-domain = {module = "kh.edu.istad:istad-common-domain"}
+    istad-platform-bom = {module = "kh.edu.istad:istad-platform-bom", version = "1.0.0"}
+    istad-common-swagger = {module = "kh.edu.istad:istad-common-swagger", version = "1.0.0"}
+    istad-common-domain = {module = "kh.edu.istad:istad-common-domain", version = "1.0.0"}
     istad-common-webflux = {module = "kh.edu.istad:istad-common-webflux"}
     business-domain-core = {module = "kh.edu.istad:business-domain-core"}
 
