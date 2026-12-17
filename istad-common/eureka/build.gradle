@@ -1,0 +1,14 @@
+plugins {
+    id 'spring-cloud-common-conventions'
+}
+
+dependencies {
+    implementation libs.spring.boot.starter.webmvc
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-server'
+
+    testImplementation platform(libs.junit.bom)
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
+}
+
+

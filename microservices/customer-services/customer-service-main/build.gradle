@@ -21,6 +21,7 @@ dependencies {
 
     implementation libs.spring.boot.starter.webmvc
 
-    implementation libs.spring.cloud.starter.consul.discovery
+//    implementation libs.spring.cloud.starter.consul.discovery
+    implementation libs.spring.cloud.starter.netflix.eureka.client
     implementation libs.spring.boot.starter.actuator
 }

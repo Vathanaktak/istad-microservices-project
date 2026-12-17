@@ -1,0 +1,8 @@
+plugins {
+    id 'sping-common-conventions'
+}
+
+dependencies {
+    implementation 'kh.edu.istad:order-application-service'
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+}

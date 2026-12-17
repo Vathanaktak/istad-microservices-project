@@ -12,12 +12,12 @@ java {
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = "NexusPublic"
         url = uri("http://localhost:28081/repository/maven-public/")
         allowInsecureProtocol = true
     }
-    mavenCentral()
 }
 
 tasks.withType(JavaCompile).configureEach {

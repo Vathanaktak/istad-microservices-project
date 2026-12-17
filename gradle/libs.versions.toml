@@ -30,6 +30,7 @@
     spring-cloud-starter-consul-discovery = {module = "org.springframework.cloud:spring-cloud-starter-consul-discovery"}
     spring-cloud-starter-consul-config = {module = "org.springframework.cloud:spring-cloud-starter-consul-config"}
     spring-cloud-starter-loadbalancer = {module = "org.springframework.cloud:spring-cloud-starter-loadbalancer"}
+    spring-cloud-starter-netflix-eureka-client = {module = "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"}
 
     # Reactive & Testing
     reactor-core = {module = "io.projectreactor:reactor-core"}
@@ -61,6 +62,7 @@
     order-restapi = {module = "kh.edu.istad:order-service-restapi"}
     order-app-service = {module = "kh.edu.istad:order-application-service"}
     order-core = {module = "kh.edu.istad:order-domain-core"}
+    order-messaging = {module = "kh.edu.istad:order-service-messaging"}
 
     # Customer Service Modules
     customer-core = {module = "kh.edu.istad:customer-domain-core"}

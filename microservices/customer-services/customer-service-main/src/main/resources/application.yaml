@@ -4,13 +4,13 @@ server:
 spring:
   application:
     name: customer-service
-  cloud:
-    consul:
-      discovery:
-        health-check-url: http://host.docker.internal:${server.port}/actuator/health
-        service-name: customer-service
-        instance-id: ${spring.application.name}-${random.value}
-        prefer-ip-address: true
+#  cloud:
+#    consul:
+#      discovery:
+#        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+#        service-name: customer-service
+#        instance-id: ${spring.application.name}-${random.value}
+#        prefer-ip-address: true
 
   mongodb:
     uri: mongodb://mongod:mongod@localhost:2026/db_customer?authSource=admin
@@ -19,3 +19,13 @@ spring:
       uri: mongodb://mongod:mongod@localhost:2026/db_customer?authSource=admin
       uuid-representation: standard
       auto-index-creation: true
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

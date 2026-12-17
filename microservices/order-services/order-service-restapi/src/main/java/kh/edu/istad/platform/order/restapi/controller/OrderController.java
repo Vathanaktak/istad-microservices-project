@@ -1,6 +1,7 @@
 package kh.edu.istad.platform.order.restapi.controller;
 
 import jakarta.validation.Valid;
+import jakarta.websocket.server.PathParam;
 import kh.edu.istad.common.exception.DomainException;
 import kh.edu.istad.platform.order.domain.dto.CreateOrderCommand;
 import kh.edu.istad.platform.order.domain.dto.CreateOrderItemCommand;
@@ -8,6 +9,7 @@ import kh.edu.istad.platform.order.domain.dto.CreateOrderResult;
 import kh.edu.istad.platform.order.domain.dto.QueryCustomerResult;
 import kh.edu.istad.platform.order.domain.port.out.client.CustomerServiceClient;
 import kh.edu.istad.platform.order.domain.usecase.InitiateOrderUseCase;
+import kh.edu.istad.platform.order.domain.usecase.MessagePublishUseCase;
 import kh.edu.istad.platform.order.restapi.config.ServicePropConfig;
 import kh.edu.istad.platform.order.restapi.dto.CreateOrderRequest;
 import kh.edu.istad.platform.order.restapi.dto.CreateOrderResponse;
@@ -36,6 +38,13 @@ public class OrderController {
 //    private final InitiateOrderUseCase orderUseCase;
     private final CustomerServiceClient customerServiceClient;
     private final CustomerMapper customerMapper;
+    private final MessagePublishUseCase messagePublishUseCase;
+
+    @PostMapping("/publish")
+    public ResponseEntity<String> publishMessage(@RequestParam String message) {
+        messagePublishUseCase.execute(message);
+        return ResponseEntity.ok("Message published successfully");
+    }
 
 
     @GetMapping("/customer")
