@@ -11,6 +11,7 @@ spring:
         service-name: customer-service
         instance-id: ${spring.application.name}-${random.value}
         prefer-ip-address: true
+        fail-fast: false
 
   mongodb:
     uri: mongodb://mongod:mongod@localhost:2026/db_customer?authSource=admin
@@ -19,3 +20,7 @@ spring:
       uri: mongodb://mongod:mongod@localhost:2026/db_customer?authSource=admin
       uuid-representation: standard
       auto-index-creation: true
+
+iam:
+  issuer: ${IAM_ISSUER:http://localhost:9000}
+  jwks-url: ${IAM_JWKS_URL:http://iam-service/oauth2/jwks}

@@ -80,16 +80,17 @@ public class Order extends AggregateRoot<OrderId> {
     }
 
     public void cancel(){
-        if(orderStatus != OrderStatus.PENDING || orderStatus != OrderStatus.CANCELLING){
-            throw  new OrderDomainException(
-                    "Order state is not correct for init cancel"
+        if(orderStatus != OrderStatus.PENDING && orderStatus != OrderStatus.CANCELLING){
+            throw new OrderDomainException(
+                    "Order state is not correct for cancel"
             );
         }
+        orderStatus = OrderStatus.CANCELLED;
     }
 
 
     public void validateOrder(){
-        if(!price.isGreaterThanZero() || price == null){
+        if(price == null || !price.isGreaterThanZero()){
             throw new OrderDomainException
                     ("Price must be greater than zero and must be not null"
                     );
@@ -110,7 +111,7 @@ public class Order extends AggregateRoot<OrderId> {
     }
 
     private void validateItemPrice(OrderItem orderItem){
-        if(orderItem.getPrice().equals(orderItem.getProduct().getPrice())){
+        if(!orderItem.getPrice().equals(orderItem.getProduct().getPrice())){
             throw new OrderDomainException(
                     "Price must be equal to product price"
             );

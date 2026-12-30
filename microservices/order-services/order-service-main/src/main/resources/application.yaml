@@ -16,6 +16,7 @@ spring:
         service-name: order-service
         instance-id: ${spring.application.name}-${random.value}
         prefer-ip-address: true
+        fail-fast: false
       config:
         format: yaml
         watch:
@@ -43,8 +44,12 @@ http:
         seconds: 10
       base-url: http://customer-service
 
-grpc:
-  client:
-    product-service:
-      address: 'static://localhost:9095'
-      negotiation-type: plaintext
+product:
+  service-name: ${PRODUCT_SERVICE_NAME:product-service}
+
+iam:
+  issuer: ${IAM_ISSUER:http://localhost:9000}
+  jwks-url: ${IAM_JWKS_URL:http://iam-service/oauth2/jwks}
+
+order:
+  internal-api-key: ${INTERNAL_API_KEY:istad-internal-payment-key-2026}

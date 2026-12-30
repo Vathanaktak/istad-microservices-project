@@ -28,6 +28,9 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class AuthorizationServerConfig {
@@ -38,7 +41,8 @@ public class AuthorizationServerConfig {
         // same cookie-based CSRF as the login chain: the React consent form posts to /oauth2/authorize with the XSRF-TOKEN value
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
-        http.csrf(c -> c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()).csrfTokenRequestHandler(csrfHandler));
+        http.cors(Customizer.withDefaults())
+            .csrf(c -> c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()).csrfTokenRequestHandler(csrfHandler));
         http.securityMatcher(asc.getEndpointsMatcher())
             .with(asc, as -> as
                 .authorizationEndpoint(e -> e.consentPage("/oauth2/consent"))
@@ -99,5 +103,18 @@ public class AuthorizationServerConfig {
 
     @Bean JwtDecoder jwtDecoder(JWKSource<SecurityContext> jwkSource) {
         return OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource);
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${iam.cors.allowed-origins:http://localhost:3001,http://localhost:5173,http://localhost:9095,http://localhost:9000}") String origins) {
+        CorsConfiguration cfg = new CorsConfiguration();
+        Arrays.stream(origins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(cfg::addAllowedOrigin);
+        cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-XSRF-TOKEN"));
+        cfg.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cfg);
+        return source;
     }
 }

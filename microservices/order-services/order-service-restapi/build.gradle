@@ -9,4 +9,5 @@ dependencies {
     api libs.order.app.service
     implementation libs.spring.boot.starter.webmvc
     implementation libs.spring.cloud.starter.consul.config
+    implementation 'org.springframework.security:spring-security-oauth2-jose'
 }

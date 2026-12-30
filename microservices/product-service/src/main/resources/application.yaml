@@ -4,6 +4,21 @@ server:
 spring:
   application:
     name: product-service
+  autoconfigure:
+    exclude:
+      - net.devh.boot.grpc.server.autoconfigure.GrpcMetadataConsulConfiguration
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        service-name: product-service
+        instance-id: ${spring.application.name}-${random.value}
+        prefer-ip-address: true
+        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+        fail-fast: false
+        metadata:
+          gRPC_port: ${GRPC_PORT:9096}
 
   datasource:
     url: jdbc:postgresql://localhost:9543/product_db
@@ -20,11 +35,11 @@ spring:
 
 grpc:
   server:
-    port: 9095          # Dedicated gRPC Netty port
+    port: ${GRPC_PORT:9096}          # Dedicated gRPC Netty port (avoids collision with gateway-server on 9095)
     reflection-service-enabled: true
   client:
     product-service:
-      address: 'static://localhost:9095'
+      address: 'static://localhost:${GRPC_PORT:9096}'
       negotiation-type: plaintext
 
 

@@ -1,9 +1,12 @@
 plugins {
     id 'spring-boot-common-conventions'
+    id 'spring-cloud-common-conventions'
 }
 
 dependencies {
     implementation libs.spring.boot.starter.webmvc
+    implementation libs.spring.boot.starter.actuator
+    implementation libs.spring.cloud.starter.consul.discovery
 
     // Lombok
     compileOnly libs.lombok

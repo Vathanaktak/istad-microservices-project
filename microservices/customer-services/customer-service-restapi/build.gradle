@@ -2,8 +2,20 @@ plugins {
     id 'sping-common-conventions'
 }
 
+ext {
+    springCloudVersion = "2025.1.4"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion"
+    }
+}
+
 dependencies {
     api libs.customer.app.service
     implementation libs.spring.boot.starter.webmvc
     implementation libs.spring.boot.starter.webflux
+    implementation libs.spring.cloud.starter.loadbalancer
+    implementation 'org.springframework.security:spring-security-oauth2-jose'
 }

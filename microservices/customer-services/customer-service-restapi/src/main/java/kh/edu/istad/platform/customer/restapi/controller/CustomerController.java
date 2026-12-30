@@ -8,16 +8,20 @@ import kh.edu.istad.platform.customer.domain.valueObject.CustomerFilterCriteria;
 import kh.edu.istad.platform.customer.domain.valueObject.CustomerStatus;
 import kh.edu.istad.platform.customer.restapi.dto.*;
 import kh.edu.istad.platform.customer.restapi.mapper.CustomerWebMapper;
+import kh.edu.istad.platform.customer.restapi.security.CustomerJwtVerifier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
+@CrossOrigin(origins = {"http://localhost:3001", "http://localhost:5173", "http://localhost:9095"})
 @RequestMapping({"/api/customers", "/customers"})
 public class CustomerController {
 
@@ -29,6 +33,29 @@ public class CustomerController {
     private final InitiateDeleteCustomerUseCase deleteCustomerUseCase;
     private final InitiateChangeCustomerSegmentUseCase initiateChangeCustomerSegmentUseCase;
     private final CustomerStatisticsUseCase customerStatisticsUseCase;
+    private final GetCustomerProfileUseCase getCustomerProfileUseCase;
+    private final CustomerJwtVerifier customerJwtVerifier;
+
+    @GetMapping("/me")
+    public Mono<FindAllResult> getMyProfile(
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        CustomerJwtVerifier.VerifiedCustomer verified = customerJwtVerifier.verifyBearerHeader(authorization);
+        return getCustomerProfileUseCase.getOrProvisionMyProfile(
+                verified.customerId(),
+                verified.username(),
+                verified.email(),
+                verified.givenName(),
+                verified.familyName()
+        );
+    }
+
+    @GetMapping("/{customerId:[0-9a-fA-F\\-]{36}}")
+    public Mono<FindAllResult> getCustomerById(@PathVariable("customerId") UUID customerId) {
+        return getCustomerProfileUseCase.findById(customerId)
+                .onErrorMap(NoSuchElementException.class,
+                        ex -> new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage(), ex));
+    }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping

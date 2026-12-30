@@ -18,6 +18,10 @@ public class IamTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
         AuthUserResult user = loadUser.execute(ctx.getPrincipal().getName());
         ctx.getClaims().subject(user.user().uuid().toString());
         if (OAuth2TokenType.ACCESS_TOKEN.equals(ctx.getTokenType())) {
+            ctx.getClaims().claim("username", user.user().username());
+            if (user.user().email() != null) ctx.getClaims().claim("email", user.user().email());
+            if (user.user().givenName() != null) ctx.getClaims().claim("given_name", user.user().givenName());
+            if (user.user().familyName() != null) ctx.getClaims().claim("family_name", user.user().familyName());
             ctx.getClaims().claim("roles", user.roles());
             ctx.getClaims().claim("permissions", user.permissions());
         } else if (ctx.getTokenType() != null && OidcParameterNames.ID_TOKEN.equals(ctx.getTokenType().getValue())) {

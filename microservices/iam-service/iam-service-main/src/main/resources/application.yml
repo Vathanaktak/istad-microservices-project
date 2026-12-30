@@ -5,6 +5,16 @@ server:
 spring:
   application:
     name: iam-service
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        service-name: iam-service
+        instance-id: ${spring.application.name}-${random.value}
+        prefer-ip-address: true
+        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+        fail-fast: false
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:9543/db_iam}
     username: ${DB_USERNAME:iteuser}
@@ -55,3 +65,9 @@ iam:
     username: ${IAM_ADMIN_USERNAME:}         # admin is only created when all three are set
     email: ${IAM_ADMIN_EMAIL:}
     password: ${IAM_ADMIN_PASSWORD:}         # required; no default
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

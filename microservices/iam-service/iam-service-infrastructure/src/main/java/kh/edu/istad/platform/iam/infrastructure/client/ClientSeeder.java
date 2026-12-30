@@ -31,11 +31,14 @@ public class ClientSeeder implements ApplicationRunner {
     @Value("${iam.dcr.client-secret}") private String clientSecret;
     @Value("${iam.web.client-id:iam-web}") private String webClientId;
     @Value("${iam.web.redirect-uris:http://localhost:9000/auth/callback,http://localhost:5173/auth/callback}") private String webRedirectUris;
+    @Value("${iam.storefront.client-id:front-bff-client}") private String storefrontClientId;
+    @Value("${iam.storefront.redirect-uris:http://localhost:3001/auth/callback,http://localhost:3001/callback,http://localhost:5173/auth/callback,http://localhost:9095/login/oauth2/code/front-bff-client}") private String storefrontRedirectUris;
 
     @Override
     public void run(ApplicationArguments args) {
         seedDcrClient();
-        seedWebClient();
+        seedPublicSpaClient(webClientId, "IAM Web Console", webRedirectUris);
+        seedPublicSpaClient(storefrontClientId, "ISTAD E-Commerce Storefront", storefrontRedirectUris);
     }
 
     private void seedDcrClient() {
@@ -49,10 +52,10 @@ public class ClientSeeder implements ApplicationRunner {
             .build());
     }
 
-    private void seedWebClient() {
-        if (clients.findByClientId(webClientId) != null) return;
+    private void seedPublicSpaClient(String spaClientId, String displayName, String redirectUris) {
+        if (clients.findByClientId(spaClientId) != null) return;
         RegisteredClient.Builder b = RegisteredClient.withId(UUID.randomUUID().toString())
-            .clientId(webClientId).clientName("IAM Web Console")
+            .clientId(spaClientId).clientName(displayName)
             .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)          // public SPA client: PKCE instead of a secret
             .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
             .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
@@ -64,7 +67,7 @@ public class ClientSeeder implements ApplicationRunner {
                 .refreshTokenTimeToLive(Duration.ofDays(7))
                 .reuseRefreshTokens(false)                                         // required for public clients (rotation)
                 .build());
-        Arrays.stream(webRedirectUris.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(b::redirectUri);
+        Arrays.stream(redirectUris.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(b::redirectUri);
         clients.save(b.build());
     }
 }

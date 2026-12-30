@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
-@Table("order_address")
+@Table("order_addresses")
 @NoArgsConstructor
 public class OrderAddressEntity {
     @Id

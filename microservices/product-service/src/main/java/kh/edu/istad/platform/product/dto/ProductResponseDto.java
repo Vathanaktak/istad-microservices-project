@@ -1,5 +1,6 @@
 package kh.edu.istad.platform.product.dto;
 
+import kh.edu.istad.platform.product.entity.Product;
 import kh.edu.istad.product.grpc.ProductResponse;
 
 public record ProductResponseDto(
@@ -14,6 +15,15 @@ public record ProductResponseDto(
                 response.getName(),
                 response.getPrice(),
                 response.getQuantity()
+        );
+    }
+
+    public static ProductResponseDto fromEntity(Product product) {
+        return new ProductResponseDto(
+                product.getId(),
+                product.getName(),
+                product.getPrice(),
+                product.getQuantity()
         );
     }
 }

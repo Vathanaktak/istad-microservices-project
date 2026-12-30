@@ -13,40 +13,109 @@ spring:
       server:
         webflux:
           default-filters:
-            - SaveSession
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:3001"
+                  - "http://localhost:5173"
+                  - "http://localhost:9000"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
           discovery:
             locator:
               enabled: true
               lower-case-service-id: true
           routes:
+            # --- Service-name prefix routes (/<service-name>/...) ---
+            - id: customer-service-by-name
+              uri: lb://customer-service
+              predicates:
+                - Path=/customer-service/**
+              filters:
+                - RewritePath=/customer-service/?(?<segment>.*), /$\{segment}
+            - id: order-service-by-name
+              uri: lb://order-service
+              predicates:
+                - Path=/order-service/**
+              filters:
+                - RewritePath=/order-service/?(?<segment>.*), /$\{segment}
+            - id: product-service-by-name
+              uri: lb://product-service
+              predicates:
+                - Path=/product-service/**
+              filters:
+                - RewritePath=/product-service/?(?<segment>.*), /$\{segment}
+            - id: payment-service-by-name
+              uri: lb://payment-service
+              predicates:
+                - Path=/payment-service/**
+              filters:
+                - RewritePath=/payment-service/?(?<segment>.*), /$\{segment}
+            - id: iam-service-by-name
+              uri: lb://iam-service
+              predicates:
+                - Path=/iam-service/**
+              filters:
+                - RewritePath=/iam-service/?(?<segment>.*), /$\{segment}
+
+            # --- Direct API path routes (/api/...) ---
+            - id: payment-service-route
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments,/api/payments/**
+            - id: order-service-route
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders,/api/orders/**
             - id: my-order-service
               uri: lb://order-service
               predicates:
                 - Path=/my-orders/**
-#                - SaveSession
               filters:
                 - RewritePath=/my-orders/?(?<segment>.*), /$\{segment}
+            - id: product-service-route
+              uri: lb://product-service
+              predicates:
+                - Path=/api/products,/api/products/**,/api/v1/products,/api/v1/products/**
+            - id: customer-service-route
+              uri: lb://customer-service
+              predicates:
+                - Path=/api/customers,/api/customers/**,/customers,/customers/**
+            - id: iam-service-api-route
+              uri: lb://iam-service
+              predicates:
+                - Path=/api/auth,/api/auth/**
             - id: json-placeholder
               uri: https://jsonplaceholder.typicode.com/comments
               predicates:
                 - Path=/jph/**
               filters:
                 - RewritePath=/jph/?(?<segment>.*), /$\{segment}
+
+            # --- Fallback catch-all to Next.js storefront (lowest priority) ---
             - id: nextjs
-              uri: http://localhost:3001
+              uri: ${FRONTEND_URI:http://localhost:3001}
+              order: 10000
               predicates:
                 - Path=/**
-#              filters:
-#                - RewritePath=/jph/?(?<segment>.*), /$\{segment}
-
-
-
     consul:
       discovery:
         health-check-url: http://host.docker.internal:${server.port}/actuator/health
         service-name: gateway-server
         instance-id: ${spring.application.name}-${random.value}
         prefer-ip-address: true
+        fail-fast: false
 management:
   endpoints:
     web:
